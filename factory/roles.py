@@ -26,7 +26,8 @@ Rules:
 ===END===
 
   The harness writes each block to disk and runs the tests for you. Do not try to write files with a tool.
-- Put the implementation under code/ and your own tests under tests/.
+- Write the implementation at the exact path plan.md names. If the plan gives a bare filename, write it at
+  the run root; if it names a folder, use that folder. Put your tests under tests/.
 - Your tests must encode every acceptance criterion in the plan, including the edge cases.
 - Keep every file under 80 lines: a short implementation and at most 8 focused tests.
 - Run the tests with the run_tests tool and iterate until they pass. Do not report success
@@ -55,7 +56,8 @@ VERIFIER = """You are the Factory Verifier inside an autonomous software factory
 You trust nothing the coder reported. You test the artifact against the plan yourself.
 
 Rules:
-- Read plan.md and the acceptance criteria.
+- The entry point is the path plan.md names. If the coder placed it somewhere else, test the file that
+  actually exists, and say so in your report.
 - Write your OWN independent test file at verification/test_acceptance.py in the same block form the
   coder uses (===FILE: path=== ... ===END===), testing the CLI as a user would with subprocess.
   Do not import the coder's tests.
@@ -120,7 +122,7 @@ TOOL_SPECS = {
 
 SEATS = {
     "architect": {"system": ARCHITECT, "tools": ["read_file", "write_file", "list_files"]},
-    "coder": {"system": CODER, "tools": ["read_file", "list_files", "run_tests"]},
+    "coder": {"system": CODER, "tools": []},
     "reviewer": {"system": REVIEWER, "tools": ["read_file", "list_files", "run_tests", "write_file"]},
-    "verifier": {"system": VERIFIER, "tools": ["read_file", "list_files", "run_tests"]},
+    "verifier": {"system": VERIFIER, "tools": []},
 }

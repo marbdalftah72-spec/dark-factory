@@ -9,9 +9,9 @@ RUNS_DIR = ROOT / "runs"
 
 # One open-weight model per seat. All four run on Groq's free tier.
 MODELS = {
-    "architect": "openai/gpt-oss-120b",
-    "coder": "openai/gpt-oss-120b",
-    "reviewer": "openai/gpt-oss-120b",
+    "architect": "openai/gpt-oss-20b",
+    "coder": "openai/gpt-oss-20b",
+    "reviewer": "openai/gpt-oss-20b",
     "verifier": "openai/gpt-oss-20b",
 }
 

@@ -1,0 +1,6 @@
+{
+  "run_id": "r-0012",
+  "room": "6fa37554-80b3-4a98-bcd3-66fb419684ed",
+  "spec": "Build `inventory_reorder.py`: a single-file command line tool for a small shop, standard library only.\n\nInput: `--csv PATH`, a CSV file with the header `sku,name,qty,unit_price,reorder_point`.\n\nBehaviour:\n1. For every row where qty < reorder_point, print one line to stdout: `SKU<TAB>name<TAB>needed`, where needed = reorder_point - qty (integer).\n2. A row is skipped and counted when: a field is missing, qty / unit_price / reorder_point is not a number, or qty is negative.\n3. If at least one row was skipped, print `skipped=N` to stderr as the last line.\n4. Exit code 0 when nothing was skipped, 1 when at least one row was skipped, 2 when the file is missing or the header is wrong.\n5. The tool must never crash on bad input.\n\nDeliverable: the working file, a test suite that covers every rule above, and a run of that suite.\n",
+  "submitted_at": 1797883308.9415832
+}

@@ -68,7 +68,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
             return f"error: {type(exc).__name__}: {exc}"
 
     async def _tool_loop(self, run_id: str, user_prompt: str, emit) -> str:
-        specs = [roles.TOOL_SPECS[n] for n in self.seat["tools"]]
+        specs = [roles.TOOL_SPECS[n] for n in self.seat["tools"]] or None
         messages: list[dict] = [
             {"role": "system", "content": self.seat["system"]},
             {"role": "user", "content": user_prompt},
@@ -110,7 +110,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
                     result = self._execute(run_id, name, args)
                     await emit(name, args, result)
                     messages.append(
-                        {"role": "tool", "tool_call_id": call["id"], "content": result[:2500]}
+                        {"role": "tool", "tool_call_id": call["id"], "content": result[:900]}
                     )
                 continue
             return choice.get("content") or ""
@@ -217,9 +217,10 @@ class FactoryAdapter(SimpleAdapter[Any]):
             feedback = ""
             if frm in ("reviewer", "verifier"):
                 feedback = f"\n\nFeedback from the {frm} (fix exactly this):\n{body[:4000]}"
+            plan_text = floor.read_file(run_id, "plan.md")[:5000]
             prompt = (
-                f"RUN {run_id}. Implement the plan at plan.md. Round {rnd}.{feedback}\n\n"
-                "Read plan.md first. Write the code and the tests, run them, and iterate until they pass."
+                f"RUN {run_id}. Round {rnd}.{feedback}\n\nThe plan (plan.md):\n{plan_text}\n\n"
+                "Reply with the file blocks now: the implementation and the tests."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
             written = self._persist_blocks(run_id, reply)
@@ -241,7 +242,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
             state["rounds"]["review"] = int(state["rounds"].get("review", 0)) + 1
             save_state(run_id, state)
             prompt = (
-                f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n\n{body[:3000]}\n\n"
+                f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n\n{body[:1200]}\n\n"
                 "Read plan.md, read every file under code/ and tests/, run the tests yourself, write review.md, "
                 "then decide."
             )
@@ -257,7 +258,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
             state["verify_rounds"] = int(state.get("verify_rounds", 0)) + 1
             save_state(run_id, state)
             prompt = (
-                f"RUN {run_id}. Verification pass {state['verify_rounds']}. Incoming:\n\n{body[:3000]}\n\n"
+                f"RUN {run_id}. Verification pass {state['verify_rounds']}. Incoming:\n\n{body[:1200]}\n\n"
                 "Write verification/test_acceptance.py from the acceptance criteria in plan.md, run it, "
                 "write verify.json, then report."
             )
