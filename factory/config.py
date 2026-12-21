@@ -24,7 +24,7 @@ PRICES = {
 }
 
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
-MAX_TOOL_STEPS = {"architect": 6, "coder": 14, "reviewer": 8, "verifier": 8}
+MAX_TOOL_STEPS = {"architect": 6, "coder": 9, "reviewer": 8, "verifier": 8}
 MAX_REVIEW_ROUNDS = 2
 MAX_VERIFY_ROUNDS = 2
 

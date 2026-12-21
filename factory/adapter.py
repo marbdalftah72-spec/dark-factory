@@ -33,6 +33,13 @@ def parse_header(content: str) -> dict:
     }
 
 
+BLOCK = re.compile(r"===FILE:\s*(?P<path>[^=\n]+?)\s*===\n(?P<body>.*?)===END===", re.S)
+
+
+def parse_blocks(text: str) -> list[tuple[str, str]]:
+    return [(m.group("path").strip(), m.group("body")) for m in BLOCK.finditer(text)]
+
+
 class FactoryAdapter(SimpleAdapter[Any]):
     """One seat in the factory. Stateless between turns; the run directory holds the state."""
 
@@ -75,7 +82,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
             except llm.ToolUseFailed as exc:
                 retries += 1
                 log_event(run_id, "tool_use_failed", role=self.role, attempt=retries)
-                if retries > 3:
+                if retries > 6:
                     raise
                 messages.append(
                     {
@@ -103,7 +110,7 @@ class FactoryAdapter(SimpleAdapter[Any]):
                     result = self._execute(run_id, name, args)
                     await emit(name, args, result)
                     messages.append(
-                        {"role": "tool", "tool_call_id": call["id"], "content": result[:6000]}
+                        {"role": "tool", "tool_call_id": call["id"], "content": result[:2500]}
                     )
                 continue
             return choice.get("content") or ""
@@ -167,6 +174,19 @@ class FactoryAdapter(SimpleAdapter[Any]):
         log_event(run_id, "turn_end", role=self.role, to=next_role, reply_chars=len(reply))
 
     # ---------- per-seat behaviour ----------
+    def _persist_blocks(self, run_id: str, text: str) -> list[str]:
+        """Write every ===FILE: path=== block the model emitted, and report the paths."""
+        written = []
+        for path, body in parse_blocks(text):
+            if not path or "/" not in path and not path.endswith(".py"):
+                continue
+            try:
+                floor.write_file(run_id, path, body)
+                written.append(path)
+            except Exception as exc:
+                log_event(run_id, "block_write_failed", role=self.role, path=path, error=str(exc))
+        return written
+
     async def _handle(self, run_id: str, frm: str, rnd: int, body: str) -> tuple[str, str]:
         state = load_state(run_id)
         state.setdefault("rounds", {})
@@ -202,6 +222,19 @@ class FactoryAdapter(SimpleAdapter[Any]):
                 "Read plan.md first. Write the code and the tests, run them, and iterate until they pass."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
+            written = self._persist_blocks(run_id, reply)
+            test_out = floor.run_tests(run_id, "tests") if written else "error: no test path tests"
+            attempts = 0
+            while "exit_code=0" not in test_out and attempts < 2:
+                attempts += 1
+                fix_prompt = (
+                    f"RUN {run_id}. The harness wrote your files and ran the suite. It failed:\n"
+                    f"{test_out[:2500]}\n\nFix the cause and reply with the full corrected file block(s)."
+                )
+                reply = await self._tool_loop(run_id, fix_prompt, self._emit)
+                written = self._persist_blocks(run_id, reply) or written
+                test_out = floor.run_tests(run_id, "tests")
+            reply = reply + f"\n\nFiles written by the harness: {', '.join(written) or 'none'}\nTest run:\n{test_out[:1200]}"
             return "reviewer", reply
 
         if self.role == "reviewer":
@@ -229,6 +262,10 @@ class FactoryAdapter(SimpleAdapter[Any]):
                 "write verify.json, then report."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
+            written = self._persist_blocks(run_id, reply)
+            if written:
+                test_out = floor.run_tests(run_id, "verification")
+                reply = reply + f"\n\nFiles written by the harness: {', '.join(written)}\nTest run:\n{test_out[:1500]}"
             passed = "VERDICT: PASS" in reply.upper().replace("`", "")
             if passed or state["verify_rounds"] >= config.MAX_VERIFY_ROUNDS:
                 return "architect", reply

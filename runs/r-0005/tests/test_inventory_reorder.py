@@ -1,66 +1,82 @@
-import unittest, subprocess, sys, os, tempfile
+import subprocess, sys, tempfile, os, textwrap
+import unittest
+
 SCRIPT = os.path.abspath('inventory_reorder.py')
 
-def run(csv_content):
-    with tempfile.NamedTemporaryFile('w+', delete=False, newline='') as tf:
-        tf.write(csv_content)
-        tf.flush()
-        path = tf.name
-    result = subprocess.run([sys.executable, SCRIPT, '--csv', path],
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    os.unlink(path)
-    return result
-
 class TestInventoryReorder(unittest.TestCase):
+    def run_script(self, csv_content):
+        with tempfile.NamedTemporaryFile('w+', delete=False, newline='') as tf:
+            tf.write(csv_content)
+            tf.flush()
+            path = tf.name
+        try:
+            result = subprocess.run([sys.executable, SCRIPT, '--csv', path],
+                                    capture_output=True, text=True)
+        finally:
+            os.unlink(path)
+        return result
+
     def test_missing_file(self):
-        res = subprocess.run([sys.executable, SCRIPT, '--csv', 'no.csv'],
-                             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        self.assertEqual(res.returncode, 2)
-        self.assertIn('File not found', res.stderr)
+        result = subprocess.run([sys.executable, SCRIPT, '--csv', 'nonexistent.csv'],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('File not found', result.stderr)
 
     def test_header_mismatch(self):
-        csv = 'sku,wrong,name,qty,unit_price,reorder_point\n'
-        res = run(csv)
-        self.assertEqual(res.returncode, 2)
-        self.assertIn('Header mismatch', res.stderr)
+        csv = 'sku,name,quantity,unit_price,reorder_point\n'
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('Header mismatch', result.stderr)
 
-    def test_no_reorder(self):
-        csv = 'sku,name,qty,unit_price,reorder_point\nA,Item,10,5,5\n'
-        res = run(csv)
-        self.assertEqual(res.returncode, 0)
-        self.assertEqual(res.stdout, '')
-        self.assertEqual(res.stderr, '')
+    def test_no_reorder_needed(self):
+        csv = ('sku,name,qty,unit_price,reorder_point\n'
+               'A1,ItemA,10,5.0,5\n'
+               'B2,ItemB,20,2.0,15\n')
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, '')
+        self.assertEqual(result.stderr, '')
 
     def test_reorder_output(self):
-        csv = 'sku,name,qty,unit_price,reorder_point\nA,Item,2,5,5\nB,Other,0,3,1\n'
-        res = run(csv)
-        self.assertEqual(res.returncode, 0)
-        lines = res.stdout.strip().split('\n')
-        self.assertIn('A\tItem\t3', lines)
-        self.assertIn('B\tOther\t1', lines)
-        self.assertEqual(res.stderr, '')
+        csv = ('sku,name,qty,unit_price,reorder_point\n'
+               'A1,ItemA,2,5.0,5\n'
+               'B2,ItemB,0,2.0,3\n')
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 0)
+        lines = result.stdout.strip().split('\n')
+        self.assertIn('A1\tItemA\t3', lines)
+        self.assertIn('B2\tItemB\t3', lines)
+        self.assertEqual(result.stderr, '')
 
     def test_skipped_rows(self):
         csv = ('sku,name,qty,unit_price,reorder_point\n'
-               'A,Item,2,5,5\nbadrow\nC,Prod,notnum,5,10\nD,Prod,-1,5,5\n')
-        res = run(csv)
-        self.assertEqual(res.returncode, 1)
-        self.assertIn('A\tItem\t3', res.stdout.strip())
-        self.assertIn('skipped=3', res.stderr.strip())
+               'A1,ItemA,2,5.0,5\n'          # valid reorder
+               'B2,ItemB,,2.0,3\n'           # missing qty
+               'C3,ItemC,5,abc,10\n'         # bad price
+               'D4,ItemD,-1,1.0,5\n'         # negative qty
+               'E5,ItemE,1,1.0,2\n')         # valid reorder
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 1)
+        out = result.stdout.strip().split('\n')
+        self.assertIn('A1\tItemA\t3', out)
+        self.assertIn('E5\tItemE\t1', out)
+        self.assertIn('skipped=3', result.stderr.strip())
 
     def test_empty_name_allowed(self):
-        csv = 'sku,name,qty,unit_price,reorder_point\nX,,1,2,5\n'
-        res = run(csv)
-        self.assertEqual(res.returncode, 0)
-        self.assertIn('X\t\t4', res.stdout.strip())
-        self.assertEqual(res.stderr, '')
+        csv = ('sku,name,qty,unit_price,reorder_point\n'
+               'A1,,1,1.0,5\n')
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn('A1\t\t4', result.stdout.strip())
+        self.assertEqual(result.stderr, '')
 
     def test_negative_qty_skipped(self):
-        csv = 'sku,name,qty,unit_price,reorder_point\nY,Item,-5,2,10\n'
-        res = run(csv)
-        self.assertEqual(res.returncode, 1)
-        self.assertEqual(res.stdout, '')
-        self.assertIn('skipped=1', res.stderr)
+        csv = ('sku,name,qty,unit_price,reorder_point\n'
+               'A1,ItemA,-5,1.0,10\n')
+        result = self.run_script(csv)
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(result.stdout, '')
+        self.assertIn('skipped=1', result.stderr)
 
 if __name__ == '__main__':
     unittest.main()

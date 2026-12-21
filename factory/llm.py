@@ -62,8 +62,11 @@ async def chat(
         last_error = f"HTTP {resp.status_code}: {resp.text[:400]}"
         if resp.status_code == 400 and "tool_use_failed" in resp.text:
             raise ToolUseFailed(last_error)
-        if resp.status_code in (429, 500, 502, 503, 504):
-            await asyncio.sleep(3 + attempt * 4)
+        if resp.status_code == 429:
+            await asyncio.sleep(20 + attempt * 20)
+            continue
+        if resp.status_code in (500, 502, 503, 504):
+            await asyncio.sleep(5 + attempt * 5)
             continue
         break
     raise RuntimeError(f"groq call failed for {role}/{model}: {last_error}")

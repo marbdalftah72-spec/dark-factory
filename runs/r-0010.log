@@ -1,0 +1,39 @@
+Traceback (most recent call last):
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/runtime/single_instance.py", line 145, in acquire
+    if not _lock_fd(fd):
+           ^^^^^^^^^^^^
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/runtime/single_instance.py", line 85, in _lock_fd
+    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+BlockingIOError: [Errno 11] Resource temporarily unavailable
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/dark-factory/factory/run_all.py", line 54, in <module>
+    asyncio.run(main(a.spec_file, a.run_id, a.timeout))
+  File "/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 195, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/asyncio/base_events.py", line 691, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/run_all.py", line 27, in main
+    agents[role] = await stack.enter_async_context(Agent.from_config(role, adapter=adapter))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/sandbox/.local/share/uv/python/cpython-3.12.16-linux-x86_64-gnu/lib/python3.12/contextlib.py", line 659, in enter_async_context
+    result = await _enter(cm)
+             ^^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/agent.py", line 556, in __aenter__
+    await self.start()
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/agent.py", line 357, in start
+    self._runtime.claim_single_instance()
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/runtime/platform_runtime.py", line 290, in claim_single_instance
+    guard.acquire()
+  File "/workspace/dark-factory/.venv/lib/python3.12/site-packages/band/runtime/single_instance.py", line 149, in acquire
+    raise _contention_error(self._agent_id, self.lock_path) from exc
+band.core.exceptions.AgentAlreadyRunningError: Agent 259ab267-5d31-4f00-8e3e-5c46b631db57 is already running on this host (lock: /tmp/band-agent-259ab267-5d31-4f00-8e3e-5c46b631db57.lock). Two instances of one agent steal each other's room messages and split conversations — stop the other process first, or set AgentConfig(single_instance=False) to bypass the guard.
