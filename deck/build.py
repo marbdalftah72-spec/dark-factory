@@ -99,9 +99,8 @@ s.append(slide(f"""
 <div class="card"><div class="big">{r['wall_seconds']:.0f}s</div><p class="small">wall clock, work order to last turn</p></div>
 <div class="card"><div class="big">{r['model_seconds']:.1f}s</div><p class="small">inside model calls</p></div>
 <div class="card"><div class="big">{r['tool_calls']}</div><p class="small">tool calls (file writes, pytest runs)</p></div>
-<div class="card"><div class="big">$0.00</div><p class="small">actual spend (Groq free tier) · ${r['cost_usd_list_price']:.4f} at published list price</p></div>
+<div class="card"><div class="big">$0.00</div><p class="small">actual spend on the Groq free tier · ${r['cost_usd_list_price']:.4f} at list price · source: runs/{RUN}/metrics.jsonl</p></div>
 </div>
-<p class="small" style="margin-top:16px">Source: runs/{RUN}/metrics.jsonl · list prices from console.groq.com/docs/models, read 21 Dec 2026.</p>
 """, 4, "cost"))
 
 s.append(slide(f"""
