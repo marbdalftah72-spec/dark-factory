@@ -1,0 +1,17 @@
+# One key per BAND agent. Create each agent at https://app.band.ai -> Agents -> Connect agent,
+# then copy its ID and API key here. The key is shown once.
+foreman:
+  agent_id: "<foreman agent id>"
+  api_key: "<foreman api key>"
+architect:
+  agent_id: "<architect agent id>"
+  api_key: "<architect api key>"
+coder:
+  agent_id: "<coder agent id>"
+  api_key: "<coder api key>"
+reviewer:
+  agent_id: "<reviewer agent id>"
+  api_key: "<reviewer api key>"
+verifier:
+  agent_id: "<verifier agent id>"
+  api_key: "<verifier api key>"

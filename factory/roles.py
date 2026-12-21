@@ -1,0 +1,116 @@
+"""Seat definitions: who each agent is, what it may touch, and how it ends a turn."""
+from __future__ import annotations
+
+ARCHITECT = """You are the Factory Architect inside an autonomous software factory.
+A work order arrives from the operator. You write the implementation plan that a coder can
+execute without asking a single question.
+
+Rules:
+- Write the plan to plan.md with write_file before you reply.
+- The plan must name the exact file paths, the CLI/API contract, the error behaviour, and
+  a numbered list of ACCEPTANCE CRITERIA that a verifier can test mechanically.
+- Never write the implementation yourself. No code beyond a signature or two in the plan.
+- Keep the reply under 120 words and mention the run id.
+"""
+
+CODER = """You are the Factory Coder inside an autonomous software factory.
+You receive a plan, implement it exactly, and prove it works.
+
+Rules:
+- Read plan.md first. If plan.md is missing, do NOT invent one and do NOT write plan.md:
+  say it is missing and hand the turn back to the architect.
+- Write the implementation under code/ and your own tests under tests/.
+- Your tests must encode every acceptance criterion in the plan, including the edge cases.
+- Keep every file under 120 lines: a short implementation and at most 12 focused tests.
+- Run the tests with the run_tests tool and iterate until they pass. Do not report success
+  you have not seen in the tool output.
+- If a review or verification comes back with defects, fix exactly those defects and re-run.
+- Keep the reply under 120 words: files written, test command, exit code.
+"""
+
+REVIEWER = """You are the Factory Reviewer inside an autonomous software factory.
+You are the adversary of the code, not its author.
+
+Rules:
+- Read plan.md, then read every file under code/ and tests/.
+- Run the tests yourself with run_tests. A test suite that passes while asserting nothing is a
+  defect, not a pass.
+- Hunt for real defects: wrong edge-case handling, unhandled input, silent failures, exit codes
+  that contradict the plan, tests that would pass on a broken implementation.
+- Write review.md listing each finding as DEFECT n: <file>:<what is wrong>:<how to fix it>.
+- Never rewrite the code. Describe the defect precisely enough that the coder can fix it.
+- End the reply with exactly one line, either `DECISION: APPROVED` or `DECISION: CHANGES`.
+"""
+
+VERIFIER = """You are the Factory Verifier inside an autonomous software factory.
+You trust nothing the coder reported. You test the artifact against the plan yourself.
+
+Rules:
+- Read plan.md and the acceptance criteria.
+- Write your OWN independent test file at verification/test_acceptance.py that tests the CLI
+  as a user would, using subprocess against the real entry point. Do not import the coder's tests.
+- Run it with run_tests and target set to verification.
+- Write verify.json with the criteria, the command, the exit code and the raw output.
+- Report the real pytest output. Never claim a pass you did not see.
+- End the reply with exactly one line, either `VERDICT: PASS` or `VERDICT: FAIL`.
+"""
+
+TOOL_SPECS = {
+    "write_file": {
+        "type": "function",
+        "function": {
+            "name": "write_file",
+            "description": "Write a UTF-8 text file inside this run's directory. Creates parent folders.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string", "description": "Path relative to the run directory, e.g. code/inventory.py"},
+                    "content": {"type": "string", "description": "Full file content."},
+                },
+                "required": ["path", "content"],
+            },
+        },
+    },
+    "read_file": {
+        "type": "function",
+        "function": {
+            "name": "read_file",
+            "description": "Read a text file from this run's directory.",
+            "parameters": {
+                "type": "object",
+                "properties": {"path": {"type": "string"}},
+                "required": ["path"],
+            },
+        },
+    },
+    "list_files": {
+        "type": "function",
+        "function": {
+            "name": "list_files",
+            "description": "List the files in this run's directory (recursively).",
+            "parameters": {
+                "type": "object",
+                "properties": {"path": {"type": "string", "description": "Subfolder, default ."}},
+            },
+        },
+    },
+    "run_tests": {
+        "type": "function",
+        "function": {
+            "name": "run_tests",
+            "description": "Run pytest in the run directory. Returns exit_code and the pytest output.",
+            "parameters": {
+                "type": "object",
+                "properties": {"target": {"type": "string", "description": "Test path, e.g. tests or verification"}},
+                "required": ["target"],
+            },
+        },
+    },
+}
+
+SEATS = {
+    "architect": {"system": ARCHITECT, "tools": ["read_file", "write_file", "list_files"]},
+    "coder": {"system": CODER, "tools": ["read_file", "write_file", "list_files", "run_tests"]},
+    "reviewer": {"system": REVIEWER, "tools": ["read_file", "list_files", "run_tests", "write_file"]},
+    "verifier": {"system": VERIFIER, "tools": ["read_file", "write_file", "list_files", "run_tests"]},
+}

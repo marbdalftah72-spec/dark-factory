@@ -1,0 +1,238 @@
+"""The agent seat: a Band SimpleAdapter that thinks with an open-weight model and acts on the floor."""
+from __future__ import annotations
+
+import json
+import re
+import traceback
+from typing import Any
+
+from band.core.simple_adapter import SimpleAdapter
+from band.core.types import PlatformMessage
+
+from . import config, llm, roles, tools as floor
+from .metrics import load_state, log_event, save_state
+
+HEADER = re.compile(r"RUN:\s*(?P<run>[A-Za-z0-9][A-Za-z0-9._-]*)")
+FROM = re.compile(r"FROM:\s*(?P<who>[A-Za-z]+)")
+ROUND = re.compile(r"ROUND:\s*(?P<n>\d+)")
+MENTION = re.compile(r"@[\w./-]+")
+
+
+def parse_header(content: str) -> dict:
+    run = HEADER.search(content)
+    frm = FROM.search(content)
+    rnd = ROUND.search(content)
+    body = content
+    if "---" in content:
+        body = content.split("---", 1)[1]
+    return {
+        "run_id": run.group("run") if run else "unknown",
+        "from": (frm.group("who") if frm else "unknown").lower(),
+        "round": int(rnd.group("n")) if rnd else 0,
+        "body": MENTION.sub("", body).strip(),
+    }
+
+
+class FactoryAdapter(SimpleAdapter[Any]):
+    """One seat in the factory. Stateless between turns; the run directory holds the state."""
+
+    SUPPORTED_EMIT = frozenset()
+    SUPPORTED_CAPABILITIES = frozenset()
+
+    def __init__(self, role: str):
+        super().__init__(history_converter=None)
+        self.role = role
+        self.seat = roles.SEATS[role]
+        self.model = config.MODELS[role]
+
+    # ---------- tool plumbing ----------
+    def _execute(self, run_id: str, name: str, args: dict) -> str:
+        try:
+            if name == "write_file":
+                return floor.write_file(run_id, args["path"], args["content"])
+            if name == "read_file":
+                return floor.read_file(run_id, args["path"])
+            if name == "list_files":
+                return floor.list_files(run_id, args.get("path", "."))
+            if name == "run_tests":
+                return floor.run_tests(run_id, args.get("target", "tests"))
+            return f"error: unknown tool {name}"
+        except Exception as exc:  # a bad tool call must not kill the seat
+            return f"error: {type(exc).__name__}: {exc}"
+
+    async def _tool_loop(self, run_id: str, user_prompt: str, emit) -> str:
+        specs = [roles.TOOL_SPECS[n] for n in self.seat["tools"]]
+        messages: list[dict] = [
+            {"role": "system", "content": self.seat["system"]},
+            {"role": "user", "content": user_prompt},
+        ]
+        retries = 0
+        for step in range(config.MAX_TOOL_STEPS[self.role]):
+            try:
+                body = await llm.chat(
+                    run_id=run_id, role=self.role, model=self.model, messages=messages, tools=specs, step=step
+                )
+            except llm.ToolUseFailed as exc:
+                retries += 1
+                log_event(run_id, "tool_use_failed", role=self.role, attempt=retries)
+                if retries > 3:
+                    raise
+                messages.append(
+                    {
+                        "role": "user",
+                        "content": (
+                            "The provider rejected your last tool call: its arguments were not valid JSON, "
+                            "usually because the file content was too long. Retry the same tool, keep each "
+                            "write_file under 120 lines, and split a long file into modules."
+                        ),
+                    }
+                )
+                continue
+            choice = body["choices"][0]["message"]
+            calls = choice.get("tool_calls") or []
+            if calls:
+                messages.append(
+                    {"role": "assistant", "content": choice.get("content") or "", "tool_calls": calls}
+                )
+                for call in calls:
+                    name = call["function"]["name"]
+                    try:
+                        args = json.loads(call["function"].get("arguments") or "{}")
+                    except json.JSONDecodeError:
+                        args = {}
+                    result = self._execute(run_id, name, args)
+                    await emit(name, args, result)
+                    messages.append(
+                        {"role": "tool", "tool_call_id": call["id"], "content": result[:6000]}
+                    )
+                continue
+            return choice.get("content") or ""
+        body = await llm.chat(
+            run_id=run_id,
+            role=self.role,
+            model=self.model,
+            messages=messages
+            + [{"role": "user", "content": "Stop calling tools. Reply now with your final short summary."}],
+            step=99,
+        )
+        return body["choices"][0]["message"].get("content") or ""
+
+    # ---------- the turn ----------
+    async def on_message(
+        self,
+        msg: PlatformMessage,
+        tools: Any,
+        history: Any,
+        participants_msg: str | None,
+        contacts_msg: str | None,
+        *,
+        is_session_bootstrap: bool,
+        room_id: str,
+    ) -> None:
+        header = parse_header(msg.content)
+        run_id, frm, rnd = header["run_id"], header["from"], header["round"]
+        marker = config.RUNS_DIR / run_id / "run.json"
+        if not marker.exists():
+            # A replayed or foreign message from an earlier run: never act on it.
+            log_event(run_id, "turn_ignored", role=self.role, reason="no run.json")
+            await tools.no_reply("not a live run")
+            return
+        log_event(run_id, "turn_start", role=self.role, frm=frm, round=rnd, chars=len(header["body"]))
+
+        async def emit(name: str, args: dict, result: str) -> None:
+            try:
+                await tools.send_event(
+                    content=f"{self.role} → {name}({', '.join(f'{k}={str(v)[:40]}' for k, v in args.items())}) → {result[:160]}",
+                    message_type="tool_call",
+                )
+            except Exception:
+                pass
+
+        self._emit = emit
+        try:
+            next_role, reply = await self._handle(run_id, frm, rnd, header["body"])
+        except Exception as exc:
+            log_event(run_id, "turn_error", role=self.role, error=f"{type(exc).__name__}: {exc}")
+            traceback.print_exc()
+            await tools.send_message(
+                f"RUN: {run_id}\nFROM: {self.role}\nSTAGE: error\n---\n"
+                f"{self.role} failed on this turn: {type(exc).__name__}: {str(exc)[:300]}",
+                mentions=[config.HANDLES["human"]],
+            )
+            return
+
+        target = config.HANDLES[next_role]
+        content = f"@{target}\nRUN: {run_id}\nFROM: {self.role}\nTO: {next_role}\nROUND: {rnd}\n---\n{reply}"
+        await tools.send_message(content, mentions=[target])
+        log_event(run_id, "turn_end", role=self.role, to=next_role, reply_chars=len(reply))
+
+    # ---------- per-seat behaviour ----------
+    async def _handle(self, run_id: str, frm: str, rnd: int, body: str) -> tuple[str, str]:
+        state = load_state(run_id)
+        state.setdefault("rounds", {})
+        state.setdefault("verify_rounds", 0)
+
+        if self.role == "architect":
+            if frm == "verifier":
+                prompt = (
+                    f"RUN {run_id}. The verifier has finished. Its report:\n\n{body[:4000]}\n\n"
+                    "Read plan.md, verify.json and list the files, then write summary.md with: what was "
+                    "built, the acceptance criteria and whether each passed, the defects found during the "
+                    "run, and the final status (DONE or PARTIAL). Reply with the three-line status for the operator."
+                )
+                reply = await self._tool_loop(run_id, prompt, self._emit)
+                state["status"] = "done" if "PASS" in body.upper() else "partial"
+                save_state(run_id, state)
+                return "human", reply
+            prompt = (
+                f"RUN {run_id}. Work order from the operator:\n\n{body[:4000]}\n\n"
+                "Write plan.md now, then reply with the plan summary and the acceptance criteria count."
+            )
+            reply = await self._tool_loop(run_id, prompt, self._emit)
+            state["status"] = "planning"
+            save_state(run_id, state)
+            return "coder", reply
+
+        if self.role == "coder":
+            feedback = ""
+            if frm in ("reviewer", "verifier"):
+                feedback = f"\n\nFeedback from the {frm} (fix exactly this):\n{body[:4000]}"
+            prompt = (
+                f"RUN {run_id}. Implement the plan at plan.md. Round {rnd}.{feedback}\n\n"
+                "Read plan.md first. Write the code and the tests, run them, and iterate until they pass."
+            )
+            reply = await self._tool_loop(run_id, prompt, self._emit)
+            return "reviewer", reply
+
+        if self.role == "reviewer":
+            state["rounds"]["review"] = int(state["rounds"].get("review", 0)) + 1
+            save_state(run_id, state)
+            prompt = (
+                f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n\n{body[:3000]}\n\n"
+                "Read plan.md, read every file under code/ and tests/, run the tests yourself, write review.md, "
+                "then decide."
+            )
+            reply = await self._tool_loop(run_id, prompt, self._emit)
+            approved = "DECISION: APPROVED" in reply.upper().replace("`", "")
+            if approved:
+                return "verifier", reply
+            if state["rounds"]["review"] >= config.MAX_REVIEW_ROUNDS:
+                return "verifier", reply + "\n\n(Review round limit reached; verification decides.)"
+            return "coder", reply
+
+        if self.role == "verifier":
+            state["verify_rounds"] = int(state.get("verify_rounds", 0)) + 1
+            save_state(run_id, state)
+            prompt = (
+                f"RUN {run_id}. Verification pass {state['verify_rounds']}. Incoming:\n\n{body[:3000]}\n\n"
+                "Write verification/test_acceptance.py from the acceptance criteria in plan.md, run it, "
+                "write verify.json, then report."
+            )
+            reply = await self._tool_loop(run_id, prompt, self._emit)
+            passed = "VERDICT: PASS" in reply.upper().replace("`", "")
+            if passed or state["verify_rounds"] >= config.MAX_VERIFY_ROUNDS:
+                return "architect", reply
+            return "coder", reply
+
+        raise RuntimeError(f"no handler for role {self.role}")
+

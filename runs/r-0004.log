@@ -1,0 +1,121 @@
+2026-12-21 21:08:29 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:29 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:29 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:29 [INFO] band.platform.link: Connected to platform
+2026-12-21 21:08:29 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:29 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:30 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:30 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:30 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:30 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:30 [INFO] band.runtime.presence: Agent joined room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:30 [INFO] band.runtime.execution: Starting ExecutionContext for room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:30 [INFO] band.runtime.presence: Agent joined room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:30 [INFO] band.runtime.execution: Starting ExecutionContext for room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:30 [INFO] band.runtime.presence: Subscribed to 2 rooms during startup
+2026-12-21 21:08:30 [INFO] band.runtime.presence: RoomPresence started for agent 259ab267-5d31-4f00-8e3e-5c46b631db57
+2026-12-21 21:08:30 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: Factory Architect
+2026-12-21 21:08:30 [INFO] band.agent: Agent started: Factory Architect (band-sdk 9.3.0)
+[architect] connected
+2026-12-21 21:08:30 [INFO] band.runtime.runtime: Starting AgentRuntime for agent b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:31 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [INFO] band.platform.link: Connected to platform
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:31 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:31 [INFO] band.runtime.presence: Agent joined room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:31 [INFO] band.runtime.execution: Starting ExecutionContext for room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:31 [INFO] band.runtime.presence: Agent joined room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:31 [INFO] band.runtime.execution: Starting ExecutionContext for room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:31 [INFO] band.runtime.presence: Subscribed to 2 rooms during startup
+2026-12-21 21:08:31 [INFO] band.runtime.presence: RoomPresence started for agent b857c3cd-16ee-4467-98b5-431e19869e68
+2026-12-21 21:08:31 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: Factory Coder
+2026-12-21 21:08:31 [INFO] band.agent: Agent started: Factory Coder (band-sdk 9.3.0)
+[coder] connected
+2026-12-21 21:08:32 [INFO] band.runtime.runtime: Starting AgentRuntime for agent 9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:32 [INFO] band.platform.link: Connected to platform
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:32 [INFO] band.platform.activity: Agent API 1.36.0 supports activity detail
+2026-12-21 21:08:32 [INFO] band.preprocessing.default: Room ebe42e9e-1410-4c36-ad18-5bd54f44c429: Loading history...
+2026-12-21 21:08:32 [INFO] band.preprocessing.default: Room ebe42e9e-1410-4c36-ad18-5bd54f44c429: Got 27 messages
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:32 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:33 [INFO] band.runtime.presence: Agent joined room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:33 [INFO] band.runtime.execution: Starting ExecutionContext for room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:33 [INFO] band.runtime.presence: Agent joined room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:33 [INFO] band.runtime.execution: Starting ExecutionContext for room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:33 [INFO] band.runtime.presence: Subscribed to 2 rooms during startup
+2026-12-21 21:08:33 [INFO] band.runtime.presence: RoomPresence started for agent 9cfc882b-918d-48a3-ab5c-a1c38a796c56
+2026-12-21 21:08:33 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: Factory Reviewer
+2026-12-21 21:08:33 [INFO] band.agent: Agent started: Factory Reviewer (band-sdk 9.3.0)
+[reviewer] connected
+2026-12-21 21:08:33 [INFO] band.runtime.runtime: Starting AgentRuntime for agent bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_control:bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_control:bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:33 [INFO] band.platform.link: Connected to platform
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: agent_rooms:bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribed to topic: agent_rooms:bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: chat_room:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:33 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:34 [INFO] band.client.streaming.client: [WebSocket] Subscribing to topic: room_participants:853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:34 [INFO] band.runtime.presence: Agent joined room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:34 [INFO] band.runtime.execution: Starting ExecutionContext for room: ebe42e9e-1410-4c36-ad18-5bd54f44c429
+2026-12-21 21:08:34 [INFO] band.runtime.presence: Agent joined room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:34 [INFO] band.runtime.execution: Starting ExecutionContext for room: 853dd7b6-3d10-47b8-8fd7-da9052ba3905
+2026-12-21 21:08:34 [INFO] band.runtime.presence: Subscribed to 2 rooms during startup
+2026-12-21 21:08:34 [INFO] band.runtime.presence: RoomPresence started for agent bebdc265-b2c2-4d63-b519-66c7c949c11a
+2026-12-21 21:08:34 [INFO] band.runtime.platform_runtime: Platform runtime started for agent: Factory Verifier
+2026-12-21 21:08:34 [INFO] band.agent: Agent started: Factory Verifier (band-sdk 9.3.0)
+[verifier] connected
+2026-12-21 21:08:34 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:34 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:34 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+2026-12-21 21:08:34 [WARNING] band.client.streaming.client: [WebSocket] Received event 'participant_presence_changed' but no handler registered. Available handlers: [<WireEvent.PARTICIPANT_ADDED: 'participant_added'>, <WireEvent.PARTICIPANT_REMOVED: 'participant_removed'>, <WireEvent.ROOM_DELETED: 'room_deleted'>]
+Traceback (most recent call last):
+  File "/workspace/dark-factory/factory/adapter.py", line 135, in on_message
+    next_role, reply = await self._handle(run_id, frm, rnd, header["body"])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/adapter.py", line 186, in _handle
+    reply = await self._tool_loop(run_id, prompt, self._emit)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/adapter.py", line 70, in _tool_loop
+    body = await llm.chat(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/llm.py", line 63, in chat
+    raise RuntimeError(f"groq call failed for {role}/{model}: {last_error}")
+RuntimeError: groq call failed for coder/openai/gpt-oss-120b: HTTP 400: {"error":{"message":"Failed to parse tool call arguments as JSON","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"{\"name\": \"write_file\", \"arguments\": {\"content\":\"import subprocess\\nimport sys\\nimport os\\nimport tempfile\\nimport textwrap\\n\\nSCRIPT = os.path.abspath('inventory_reorder.py')\\n\\ndef run(csv_content):\\n    with tempfile.NamedTemporaryFile('
+2026-12-21 21:08:40 [INFO] band.preprocessing.default: Room 853dd7b6-3d10-47b8-8fd7-da9052ba3905: Loading history...
+2026-12-21 21:08:40 [INFO] band.preprocessing.default: Room 853dd7b6-3d10-47b8-8fd7-da9052ba3905: Got 0 messages
+2026-12-21 21:08:43 [INFO] band.preprocessing.default: Room 853dd7b6-3d10-47b8-8fd7-da9052ba3905: Loading history...
+2026-12-21 21:08:43 [INFO] band.preprocessing.default: Room 853dd7b6-3d10-47b8-8fd7-da9052ba3905: Got 0 messages
+Traceback (most recent call last):
+  File "/workspace/dark-factory/factory/adapter.py", line 135, in on_message
+    next_role, reply = await self._handle(run_id, frm, rnd, header["body"])
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/adapter.py", line 186, in _handle
+    reply = await self._tool_loop(run_id, prompt, self._emit)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/adapter.py", line 70, in _tool_loop
+    body = await llm.chat(
+           ^^^^^^^^^^^^^^^
+  File "/workspace/dark-factory/factory/llm.py", line 63, in chat
+    raise RuntimeError(f"groq call failed for {role}/{model}: {last_error}")
+RuntimeError: groq call failed for coder/openai/gpt-oss-120b: HTTP 400: {"error":{"message":"Failed to parse tool call arguments as JSON","type":"invalid_request_error","code":"tool_use_failed","failed_generation":"{\"name\": \"write_file\", \"arguments\": {\"content\":\"import subprocess\\nimport sys\\nimport os\\nimport textwrap\\nimport tempfile\\nimport pytest\\n\\nSCRIPT = os.path.abspath('inventory_reorder.py')\\n\\ndef run(csv_content=None, args=None):\\n    # 
