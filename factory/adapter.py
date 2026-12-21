@@ -173,7 +173,46 @@ class FactoryAdapter(SimpleAdapter[Any]):
         await tools.send_message(content, mentions=[target])
         log_event(run_id, "turn_end", role=self.role, to=next_role, reply_chars=len(reply))
 
+
+    def _context(self, run_id: str, budget: int = 9000) -> str:
+        """Plan, code and tests as one bounded blob: the free tier allows 8k tokens per call."""
+        base = config.RUNS_DIR / run_id
+        parts: list[str] = []
+        plan = floor.read_file(run_id, "plan.md")[:2500]
+        parts.append("### plan.md\n" + plan)
+        used = len(plan)
+        for folder, cap in (("code", 2000), ("tests", 1600), ("verification", 1600)):
+            root = base / folder
+            if not root.exists():
+                continue
+            for path in sorted(root.glob("*.py")):
+                if used > budget:
+                    break
+                body = path.read_text()[:cap]
+                parts.append(f"### {path.relative_to(base)}\n{body}")
+                used += len(body)
+        return "\n\n".join(parts)
+
     # ---------- per-seat behaviour ----------
+    def _context(self, run_id: str, budget: int = 9000) -> str:
+        """Plan, code and tests as one bounded blob: the free tier allows 8k tokens per call."""
+        base = config.RUNS_DIR / run_id
+        parts: list[str] = []
+        plan = floor.read_file(run_id, "plan.md")[:2400]
+        parts.append("### plan.md\n" + plan)
+        used = len(plan)
+        for folder, cap in (("code", 1800), ("tests", 1400), ("verification", 1400)):
+            root = base / folder
+            if not root.exists():
+                continue
+            for path in sorted(root.glob("*.py")):
+                if used > budget:
+                    break
+                body = path.read_text()[:cap]
+                parts.append(f"### {path.relative_to(base)}\n{body}")
+                used += len(body)
+        return "\n\n".join(parts)
+
     def _persist_blocks(self, run_id: str, text: str) -> list[str]:
         """Write every ===FILE: path=== block the model emitted, and report the paths."""
         written = []
@@ -242,9 +281,9 @@ class FactoryAdapter(SimpleAdapter[Any]):
             state["rounds"]["review"] = int(state["rounds"].get("review", 0)) + 1
             save_state(run_id, state)
             prompt = (
-                f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n\n{body[:1200]}\n\n"
-                "Read plan.md, read every file under code/ and tests/, run the tests yourself, write review.md, "
-                "then decide."
+                f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n{body[:500]}\n\n"
+                f"{self._context(run_id)}\n\n"
+                "Run the tests yourself with the run_tests tool, then write review.md and decide."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
             approved = "DECISION: APPROVED" in reply.upper().replace("`", "")
@@ -258,9 +297,9 @@ class FactoryAdapter(SimpleAdapter[Any]):
             state["verify_rounds"] = int(state.get("verify_rounds", 0)) + 1
             save_state(run_id, state)
             prompt = (
-                f"RUN {run_id}. Verification pass {state['verify_rounds']}. Incoming:\n\n{body[:1200]}\n\n"
-                "Write verification/test_acceptance.py from the acceptance criteria in plan.md, run it, "
-                "write verify.json, then report."
+                f"RUN {run_id}. Verification pass {state['verify_rounds']}. Incoming:\n{body[:400]}\n\n"
+                f"{self._context(run_id)}\n\n"
+                "Reply with your own verification/test_acceptance.py as a file block; the harness runs it."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
             written = self._persist_blocks(run_id, reply)
