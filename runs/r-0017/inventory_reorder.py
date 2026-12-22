@@ -4,7 +4,7 @@ import csv
 import sys
 from pathlib import Path
 
-EXPECTED_HEADER = ["SKU", "name", "qty", "unit_price", "reorder_point"]
+EXPECTED_HEADER = ["sku", "name", "qty", "unit_price", "reorder_point"]
 
 def main():
     parser = argparse.ArgumentParser()
@@ -24,7 +24,7 @@ def main():
             skipped = 0
             for row in reader:
                 try:
-                    sku = row["SKU"]
+                    sku = row["sku"]
                     name = row["name"]
                     qty = int(row["qty"])
                     unit_price = float(row["unit_price"])

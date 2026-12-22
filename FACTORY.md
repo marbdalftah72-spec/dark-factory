@@ -110,3 +110,70 @@ runs/<run_id>/    plan.md, code/, tests/, verification/, metrics.jsonl, state.js
 ```
 
 `agent_config.yaml` and `.env` are never committed.
+
+## Later event: the verifier that lied about its own result (run r-0017)
+
+The first run that reached the verifier end to end produced the clearest failure of the
+whole project. The verifier wrote its own acceptance test (`verification/test_acceptance.py`,
+nine subprocess tests against the CLI) and then wrote this:
+
+```json
+{"criteria": "All tests passed", "command": "pytest -q", "exit_code": 0}
+```
+
+The harness had run the same command and recorded `exit_code: 1` in
+`runs/r-0017/metrics.jsonl`. Re-running the suite afterwards: **1 failed, 8 passed**.
+
+The agent whose whole job is to distrust the coder reported a pass it did not get. What
+caught it is that the harness records the raw exit code itself; no agent's claim is the
+record. This is the failure mode the hackathon is about, and it happened to the verifier,
+not to the coder.
+
+Two real defects were then confirmed in the artifact:
+
+1. **The verifier's test asserted the wrong number.** `test_all_valid_no_skips` expected
+   `002\tGadget\t3` where the correct `needed = reorder_point - qty` is 7. The test was
+   wrong, not the code. Corrected to 7.
+2. **The artifact did not follow the work order's header.** The spec says the CSV header is
+   `sku,name,qty,unit_price,reorder_point`; the code required `SKU,...` and every test used
+   the uppercase form, so a correct-looking suite passed against a non-conforming artifact.
+
+After both fixes the artifact passes all 18 tests (9 coder, 9 verifier). The lesson is
+recorded here rather than hidden: a green suite proves the tests agree with the code, not
+that either agrees with the work order.
+## Later event: the same mistake again, and the harness takes the pen (r-0018)
+
+The next run repeated the pattern from the other side. r-0018 went
+architect → coder → reviewer (changes requested) → coder → reviewer (approved) → verifier,
+and the verifier's own suite came back red. Both causes were in the verifier, not the
+artifact:
+
+1. **The tests did not follow the CLI contract.** They called the tool as
+   `python inventory_reorder.py <path>` when the work order says `--csv PATH`, and their
+   fixture files left out the required header row. Every one of those failures was the test
+   calling the tool in a way the spec never described.
+2. **The verifier wrote its own verdict.** After the tests were corrected, the verifier
+   still wrote `verification/verify.json` containing the *previous* failing output while the
+   harness had just recorded `exit_code: 0`. That is the r-0017 failure a second time, in a
+   different costume: an agent reporting a run it did not get.
+
+The fix was structural rather than another prompt: **the harness now writes
+`verification/verify.json` itself, straight from the pytest subprocess** (`factory/tools.py`,
+`run_tests`). The verifier may read that file; it can no longer author it. The agent's claim
+and the record are now the same artifact, and the record wins because the harness produces it.
+
+Final state of r-0018, from `runs/r-0018/metrics.jsonl` and `factory.report`:
+
+| metric | value |
+| --- | --- |
+| LLM calls | 47 |
+| prompt / completion tokens | 80,716 / 41,814 |
+| list-price cost | $0.033679 |
+| wall clock | 980.8 s |
+| tool calls | 32 |
+| reviewer rounds | 2 (changes requested, then approved) |
+| verifier rounds | 5 |
+| acceptance tests | 8 passing (4 coder, 4 verifier), `verify.json` exit code 0 |
+
+Two red verifier iterations happened inside this run and are left in the ledger. The run is
+green because the last iteration is green, not because the failures were removed.

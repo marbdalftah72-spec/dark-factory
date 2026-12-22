@@ -21,7 +21,7 @@ def run_script(csv_content, csv_path=None):
 
 def test_valid_rows_output():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,5,10.0,10
         002,Gadget,12,15.0,10
     """)
@@ -32,7 +32,7 @@ def test_valid_rows_output():
 
 def test_no_output_when_qty_ge_reorder():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,10,10.0,10
     """)
     res = run_script(csv)
@@ -42,7 +42,7 @@ def test_no_output_when_qty_ge_reorder():
 
 def test_missing_field_skipped():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,,10.0,10
     """)
     res = run_script(csv)
@@ -52,7 +52,7 @@ def test_missing_field_skipped():
 
 def test_non_numeric_skipped():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,abc,10.0,10
     """)
     res = run_script(csv)
@@ -62,7 +62,7 @@ def test_non_numeric_skipped():
 
 def test_negative_qty_skipped():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,-5,10.0,10
     """)
     res = run_script(csv)
@@ -72,7 +72,7 @@ def test_negative_qty_skipped():
 
 def test_multiple_skipped_and_output():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,5,10.0,10
         002,Gadget,,15.0,10
         003,Thing,abc,20.0,10
@@ -84,7 +84,7 @@ def test_multiple_skipped_and_output():
 
 def test_no_skipped_no_output():
     csv = textwrap.dedent("""\
-        SKU,name,qty,unit_price,reorder_point
+        sku,name,qty,unit_price,reorder_point
         001,Widget,5,10.0,10
     """)
     res = run_script(csv)

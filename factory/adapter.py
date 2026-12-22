@@ -219,6 +219,12 @@ class FactoryAdapter(SimpleAdapter[Any]):
         for path, body in parse_blocks(text):
             if not path or "/" not in path and not path.endswith(".py"):
                 continue
+            body = body.strip()
+            if body.startswith("```"):
+                body = body.split("\n", 1)[1] if "\n" in body else ""
+            if body.rstrip().endswith("```"):
+                body = body.rstrip()[:-3]
+            body = body.strip("\n") + "\n"
             try:
                 floor.write_file(run_id, path, body)
                 written.append(path)

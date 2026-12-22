@@ -1,0 +1,8 @@
+sku,name,qty,unit_price,reorder_point
+C3,Thing,abc,7.0,9
+D4,Item,3,xyz,5
+E5,Product,4,8.0,-1
+F6,Missing,2,6.0,
+G7,Empty,,5.0,5
+H8,NegQty,-3,4.0,5
+I9,Good,1,3.0,5

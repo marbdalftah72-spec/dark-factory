@@ -11,8 +11,8 @@ RUNS_DIR = ROOT / "runs"
 MODELS = {
     "architect": "openai/gpt-oss-20b",
     "coder": "openai/gpt-oss-20b",
-    "reviewer": "openai/gpt-oss-20b",
-    "verifier": "openai/gpt-oss-20b",
+    "reviewer": "openai/gpt-oss-120b",
+    "verifier": "openai/gpt-oss-120b",
 }
 
 # Groq published list prices, USD per 1M tokens (input, output).

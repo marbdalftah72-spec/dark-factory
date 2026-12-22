@@ -1,6 +1,7 @@
 """The factory floor: sandboxed file writes and a real pytest runner, scoped to one run directory."""
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -61,4 +62,9 @@ def run_tests(run_id: str, target: str = "tests") -> str:
         out, code = "pytest timed out after 120s", 124
     dur = int((__import__("time").time() - started) * 1000)
     log_event(run_id, "tool", tool="run_tests", target=target, exit_code=code, duration_ms=dur)
+    if target == "verification":
+        # The harness owns verify.json: it is the real pytest output, never a model's retelling.
+        (base / "verification" / "verify.json").write_text(
+            json.dumps({"command": "pytest -q " + target, "exit_code": code, "output": out}, indent=2)
+        )
     return f"exit_code={code}\n{out}"
