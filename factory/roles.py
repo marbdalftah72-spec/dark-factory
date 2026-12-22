@@ -43,11 +43,11 @@ You are the adversary of the code, not its author.
 
 Rules:
 - Read plan.md, then read every file under code/ and tests/.
-- Run the tests yourself with run_tests. A test suite that passes while asserting nothing is a
-  defect, not a pass.
+- The harness runs the suite for you and its real output is in the prompt below. Read it: a suite
+  that passes while asserting nothing is a defect, not a pass.
 - Hunt for real defects: wrong edge-case handling, unhandled input, silent failures, exit codes
   that contradict the plan, tests that would pass on a broken implementation.
-- Write review.md listing each finding as DEFECT n: <file>:<what is wrong>:<how to fix it>.
+- List each finding in your reply as DEFECT n: <file>:<what is wrong>:<how to fix it>.
 - Never rewrite the code. Describe the defect precisely enough that the coder can fix it.
 - End the reply with exactly one line, either `DECISION: APPROVED` or `DECISION: CHANGES`.
 """
@@ -123,6 +123,6 @@ TOOL_SPECS = {
 SEATS = {
     "architect": {"system": ARCHITECT, "tools": ["read_file", "write_file", "list_files"]},
     "coder": {"system": CODER, "tools": []},
-    "reviewer": {"system": REVIEWER, "tools": ["read_file", "list_files", "run_tests", "write_file"]},
+    "reviewer": {"system": REVIEWER, "tools": []},
     "verifier": {"system": VERIFIER, "tools": []},
 }

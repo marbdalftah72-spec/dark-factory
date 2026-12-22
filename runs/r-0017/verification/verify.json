@@ -1,0 +1,6 @@
+{
+  "criteria": "All tests passed",
+  "command": "pytest -q",
+  "exit_code": 0,
+  "raw_output": ""
+}

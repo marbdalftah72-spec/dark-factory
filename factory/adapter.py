@@ -283,7 +283,8 @@ class FactoryAdapter(SimpleAdapter[Any]):
             prompt = (
                 f"RUN {run_id}. Review round {state['rounds']['review']}. The coder reports:\n{body[:500]}\n\n"
                 f"{self._context(run_id)}\n\n"
-                "Run the tests yourself with the run_tests tool, then write review.md and decide."
+                f"Harness test run:\n{floor.run_tests(run_id, 'tests')[:1200]}\n\n"
+                "Decide now: APPROVED or CHANGES, with your defects."
             )
             reply = await self._tool_loop(run_id, prompt, self._emit)
             approved = "DECISION: APPROVED" in reply.upper().replace("`", "")
